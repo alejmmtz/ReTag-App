@@ -16,7 +16,7 @@ async function bootstrap() {
   });
 
   app.enableCors({
-    origin: 'http://localhost:3000',
+    origin: ['http://localhost:3000', 'https://retag-app-client.vercel.app'],
   });
 
   await app.listen(Number(process.env.PORT ?? 3001), '0.0.0.0');
