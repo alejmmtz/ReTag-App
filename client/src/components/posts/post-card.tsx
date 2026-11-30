@@ -209,13 +209,12 @@ export default function PostCard({
           </div>
         )}
 
-        {isFeed ? (
-          <div className={authorClassName}>{authorContent}</div>
-        ) : (
-          <Link href={`/profile/${post.author.id}`} className={authorClassName}>
-            {authorContent}
-          </Link>
-        )}
+        <Link
+          href={`/profile/${encodeURIComponent(post.author.id)}`}
+          className={`${authorClassName} focus-visible:outline-offset-[-2px]`}
+        >
+          {authorContent}
+        </Link>
 
         {follow ? (
           <div className="absolute right-2 top-2 z-20 flex flex-col items-end gap-1">

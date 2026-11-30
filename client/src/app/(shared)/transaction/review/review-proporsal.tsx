@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import AssetIcon from '../../../../components/icons/asset-icon';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -193,7 +194,7 @@ export default function ReviewProposal({
         />
 
         <div className="flex items-center justify-center py-6">
-        <span aria-hidden="true" className="inline-block h-6 w-6" />
+          <Image src="/icons/trade.svg" alt="" width={35} height={28} />
         </div>
 
         {/* Garment received */}
