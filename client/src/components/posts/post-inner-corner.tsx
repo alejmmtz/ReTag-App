@@ -1,24 +1,18 @@
-import AssetIcon from '../icons/asset-icon';
-
 type PostInnerCornerProps = {
-  corner: 'left-top' | 'right-top' | 'right-bottom' | 'left-bottom';
-  width?: number;
-  height?: number;
-  className?: string;
+  corner: 'left-top' | 'right-bottom';
+  className: string;
 };
 
-export default function PostInnerCorner({
-  corner,
-  width = 16,
-  height = 16,
-  className = '',
-}: PostInnerCornerProps) {
+export default function PostInnerCorner({ corner, className }: PostInnerCornerProps) {
+  const center = corner === 'left-top' ? 'bottom right' : 'top left';
+
   return (
-    <AssetIcon
-      name={`inner-corner-${corner}`}
-      width={width}
-      height={height}
-      className={`pointer-events-none select-none ${className}`}
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none absolute size-4 ${className}`}
+      style={{
+        background: `radial-gradient(circle farthest-side at ${center}, transparent 94%, var(--post-card-surface) 100%)`,
+      }}
     />
   );
 }

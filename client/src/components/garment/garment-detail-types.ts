@@ -14,7 +14,12 @@ export type GarmentDetail = {
   createdAt: string;
   category: { id: number; name: string; waterWaste: string } | null;
   size: { id: number; type: string; label: string } | null;
-  brand: { id: number; name: string } | null;
+  brand: {
+    id: number;
+    name: string;
+    logo?: string | null;
+    description?: string | null;
+  } | null;
   seller: {
     id: string;
     name: string | null;

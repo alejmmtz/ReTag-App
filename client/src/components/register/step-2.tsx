@@ -31,8 +31,8 @@ export default function StepTwo({
           <Image
             src={preview}
             alt="Profile preview"
-            width={80}
-            height={80}
+            width={800}
+            height={800}
             className="h-full w-full object-cover"
           />
         ) : (
@@ -45,10 +45,8 @@ export default function StepTwo({
           />
         )}
       </div>
-      <p className="mt-4 text-sm">
-        Leave a good impression, {fields.name}!
-      </p>
-      <label className="mt-6 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-grey/40 bg-surface/60 px-4 py-6 text-center text-sm font-medium text-foreground active:border-green/60 focus-within:border-green">
+      <p className="mt-4 text-sm">Leave a good impression, {fields.name}!</p>
+      <label className="mt-6 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-grey bg-surface px-4 py-6 text-center text-sm font-medium text-foreground ">
         <AssetIcon name="plus" />
         {preview
           ? "Change your Profile Picture"

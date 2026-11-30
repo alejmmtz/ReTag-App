@@ -17,7 +17,7 @@ export default function GarmentHero({ garment, showBag, onBack, onOpenBag }: Pro
   return (
     <section className="relative isolate w-full">
       <GarmentGallery images={garment.images} alt={garment.name} />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-background via-background/75 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 -bottom-px h-2/5 bg-linear-to-t from-background from-[2px] via-background/75 to-transparent" />
 
       <button
         type="button"
@@ -40,14 +40,15 @@ export default function GarmentHero({ garment, showBag, onBack, onOpenBag }: Pro
       )}
 
       <div className="absolute inset-x-0 bottom-6 flex items-center justify-between gap-3 px-8 text-sm">
-        <Link href={`/profile/${garment.seller.id}`} className="flex min-w-0 flex-1 items-center gap-2">
-          <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-green text-xs font-semibold text-background">
+        <Link href={`/profile/${garment.seller.id}`} className="flex min-w-0 flex-1 items-center gap-1.5">
+          <span>By</span>
+          <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-md bg-green text-xs font-semibold text-background">
             {garment.seller.profilePicture ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={garment.seller.profilePicture} alt="" className="size-full object-cover" />
             ) : sellerName.charAt(0).toUpperCase()}
           </span>
-          <span className="truncate">By <b className="font-medium">@{garment.seller.username}</b></span>
+          <b className="truncate font-medium">@{garment.seller.username}</b>
         </Link>
         {garment.size && (
           <span className="max-w-[48%] text-right leading-5">

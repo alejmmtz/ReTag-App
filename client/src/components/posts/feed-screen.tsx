@@ -38,6 +38,12 @@ type Props = {
   role: "user" | "store";
 };
 
+type FollowState = {
+  following?: boolean;
+  pending?: boolean;
+  failed?: boolean;
+};
+
 export default function FeedScreen({ role }: Props) {
   const theme = THEME[role];
   const router = useRouter();
@@ -53,8 +59,13 @@ export default function FeedScreen({ role }: Props) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [viewerId, setViewerId] = useState<string>();
+  const [follows, setFollows] = useState<Partial<Record<string, FollowState>>>({});
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const checkedAuthors = useRef(new Set<string>());
+  const feedRequest = useRef<AbortController>(null);
+  const currentFilter = useRef(filter);
 
   const handleSessionError = useCallback(
     (error: unknown) => {
@@ -80,6 +91,7 @@ export default function FeedScreen({ role }: Props) {
           return;
         }
 
+        setViewerId(me.id);
         const user = await authFetch<PublicUser>(`/users/${me.id}`);
 
         setName(user.name ?? user.username);
@@ -91,28 +103,67 @@ export default function FeedScreen({ role }: Props) {
     loadMe();
   }, [router, role, handleSessionError]);
 
+  const loadFollowStates = useCallback((items: PostItem[], feed: FeedFilter) => {
+    function setInitialState(authorId: string, following?: boolean) {
+      setFollows((previous) =>
+        previous[authorId]?.following !== undefined
+          ? previous
+          : { ...previous, [authorId]: { following } },
+      );
+    }
+
+    for (const post of items) {
+      const authorId = post.author.id;
+      if (feed === "following") {
+        checkedAuthors.current.add(authorId);
+        setFollows((previous) =>
+          previous[authorId]?.pending || previous[authorId]?.following
+            ? previous
+            : { ...previous, [authorId]: { following: true } },
+        );
+        continue;
+      }
+
+      if (checkedAuthors.current.has(authorId)) continue;
+      checkedAuthors.current.add(authorId);
+
+      // The feed response omits follow status. One post detail gives it for
+      // every card by that author without opening the detail page.
+      authFetch<{ isFollowingAuthor: boolean }>(`/posts/${encodeURIComponent(post.id)}`)
+        .then(({ isFollowingAuthor }) => setInitialState(authorId, isFollowingAuthor))
+        .catch((error) => {
+          checkedAuthors.current.delete(authorId);
+          if (!handleSessionError(error)) setInitialState(authorId);
+        });
+    }
+  }, [handleSessionError]);
+
   useEffect(() => {
-    let cancelled = false;
+    const request = new AbortController();
+    feedRequest.current = request;
 
     async function loadFirstPage() {
       setLoading(true);
+      setLoadingMore(false);
       setError("");
 
       try {
         const result = await authFetch<PostsPage>(
           `/posts?feed=${filter}&page=1&limit=${PAGE_SIZE}`,
+          { signal: request.signal },
         );
         const postsWithImages = await withOfferImagesForPosts(result.data);
 
-        if (cancelled) {
+        if (request.signal.aborted) {
           return;
         }
 
         setPosts(postsWithImages);
+        loadFollowStates(postsWithImages, filter);
         setPage(1);
         setTotalPages(result.meta.totalPages);
       } catch (error) {
-        if (cancelled || handleSessionError(error)) {
+        if (request.signal.aborted || handleSessionError(error)) {
           return;
         }
 
@@ -121,7 +172,7 @@ export default function FeedScreen({ role }: Props) {
           error instanceof Error ? error.message : "Something went wrong.",
         );
       } finally {
-        if (!cancelled) {
+        if (!request.signal.aborted) {
           setLoading(false);
         }
       }
@@ -129,13 +180,12 @@ export default function FeedScreen({ role }: Props) {
 
     loadFirstPage();
 
-    return () => {
-      cancelled = true;
-    };
-  }, [filter, reloadKey, handleSessionError]);
+    return () => request.abort();
+  }, [filter, reloadKey, handleSessionError, loadFollowStates]);
 
   const loadMore = useCallback(async () => {
-    if (loading || loadingMore || page >= totalPages) {
+    const request = feedRequest.current;
+    if (!request || request.signal.aborted || loading || loadingMore || page >= totalPages) {
       return;
     }
 
@@ -146,9 +196,12 @@ export default function FeedScreen({ role }: Props) {
 
       const result = await authFetch<PostsPage>(
         `/posts?feed=${filter}&page=${nextPage}&limit=${PAGE_SIZE}`,
+        { signal: request.signal },
       );
       const postsWithImages = await withOfferImagesForPosts(result.data);
+      if (request.signal.aborted) return;
 
+      loadFollowStates(postsWithImages, filter);
       setPosts((previous) => [
         ...previous,
         ...postsWithImages.filter(
@@ -158,11 +211,11 @@ export default function FeedScreen({ role }: Props) {
       setPage(nextPage);
       setTotalPages(result.meta.totalPages);
     } catch (error) {
-      handleSessionError(error);
+      if (!request.signal.aborted) handleSessionError(error);
     } finally {
-      setLoadingMore(false);
+      if (!request.signal.aborted) setLoadingMore(false);
     }
-  }, [filter, loading, loadingMore, page, totalPages, handleSessionError]);
+  }, [filter, loading, loadingMore, page, totalPages, handleSessionError, loadFollowStates]);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -208,6 +261,42 @@ export default function FeedScreen({ role }: Props) {
     }
   }
 
+  async function toggleFollow(authorId: string) {
+    const current = follows[authorId];
+    if (!current || current.pending || !viewerId || authorId === viewerId) return;
+
+    const following = !current.following;
+    function update(state: FollowState) {
+      setFollows((previous) => ({ ...previous, [authorId]: state }));
+    }
+
+    update({ following, pending: true });
+    try {
+      await authFetch(`/users/${encodeURIComponent(authorId)}/follow`, {
+        method: following ? "POST" : "DELETE",
+      });
+    } catch (error) {
+      const alreadyUpdated = error instanceof ApiError
+        && error.status === (following ? 409 : 404);
+      if (!alreadyUpdated) {
+        update({ following: current.following, failed: !handleSessionError(error) });
+        return;
+      }
+    }
+
+    update({ following });
+    if (!following && currentFilter.current === "following") {
+      feedRequest.current?.abort();
+      setPosts((previous) => previous.filter((post) => post.author.id !== authorId));
+      setReloadKey((previous) => previous + 1);
+    }
+  }
+
+  function changeFilter(next: FeedFilter) {
+    currentFilter.current = next;
+    setFilter(next);
+  }
+
   return (
     <main className="bg-background text-foreground mx-auto min-h-dvh w-full max-w-lg px-8 py-12 pt-18 page-enter">
       <div className="mx-auto w-full max-w-lg mb-28">
@@ -217,7 +306,7 @@ export default function FeedScreen({ role }: Props) {
             Keep it Circular{name ? `, ${name}` : ""}!
           </h1>
 
-          <div className="flex shrink-0 items-center gap-4">
+          <div className="flex justify-center items-center gap-4">
             <Link href="/notifications" aria-label="Notifications">
               <HeartIcon />
             </Link>
@@ -252,7 +341,7 @@ export default function FeedScreen({ role }: Props) {
             <div className="mt-5">
               <FeedFilterSelect
                 value={filter}
-                onChange={setFilter}
+                onChange={changeFilter}
                 accent={theme.accent}
                 accentText={theme.text}
               />
@@ -309,15 +398,24 @@ export default function FeedScreen({ role }: Props) {
             {/* Posts */}
             {!loading && posts.length > 0 && (
               <div className="mt-6 space-y-5">
-                {posts.map((post) => (
-                  <PostCard
-                    key={post.id}
-                    post={post}
-                    viewerRole={role}
-                    showFollowing={filter === "following"}
-                    onToggleLike={toggleLike}
-                  />
-                ))}
+                {posts.map((post) => {
+                  const authorId = post.author.id;
+                  const follow = follows[authorId];
+                  return (
+                    <PostCard
+                      key={post.id}
+                      post={post}
+                      viewerRole={role}
+                      variant="feed"
+                      onToggleLike={toggleLike}
+                      follow={viewerId && viewerId !== authorId && follow ? {
+                        ...follow,
+                        following: follow.following ?? false,
+                        toggle: () => toggleFollow(authorId),
+                      } : undefined}
+                    />
+                  );
+                })}
 
                 {loadingMore && (
                   <p className="py-4 text-center text-grey">Loading...</p>

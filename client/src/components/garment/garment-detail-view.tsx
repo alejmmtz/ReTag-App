@@ -11,6 +11,7 @@ import UserBottomNav from "../navigation/user-bottom-nav";
 import type { MeResponse } from "../posts/post-types";
 import { ApiError, authFetch, clearSession } from "../../lib/authInfo";
 import type { GarmentDetail } from "./garment-detail-types";
+import GarmentBrandCard from "./garment-brand-card";
 import GarmentHero from "./garment-hero";
 
 const ACCENT = { user: "#C8F66F", store: "#1D5CEB" } as const;
@@ -39,7 +40,7 @@ type SellerStatistics = {
 
 function priceLabel(garment: GarmentDetail) {
   if (garment.transactionType === "trade" || garment.price == null) {
-    return "Trade";
+    return null;
   }
 
   return `$${Number(garment.price).toFixed(2)}`;
@@ -308,6 +309,9 @@ export default function GarmentDetailView({
     garment.waterSaved == null ? null : Number(garment.waterSaved);
   const detailColors = garment.colors.map((color) => color.name).join(", ");
   const purchaseInfo = purchaseDetails(garment.datePurchased);
+  const price = priceLabel(garment);
+  const brandLogo = garment.brand?.logo?.trim();
+  const brandDescription = garment.brand?.description?.trim();
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-lg bg-background pb-12 text-foreground page-enter">
@@ -333,12 +337,14 @@ export default function GarmentDetailView({
             <h1 className="min-w-0 text-xl font-semibold leading-tight">
               {garment.name}
             </h1>
-            <p
-              className="shrink-0 text-sm font-semibold"
-              style={{ color: accent }}
-            >
-              {priceLabel(garment)}
-            </p>
+            {price && (
+              <p
+                className="shrink-0 text-sm font-semibold"
+                style={{ color: accent }}
+              >
+                {price}
+              </p>
+            )}
           </div>
           {!available && (
             <p className="mt-2 text-xs capitalize text-[#B8B8B8]">
@@ -385,14 +391,7 @@ export default function GarmentDetailView({
               />
             </p>
             {garment.description && (
-              <div className="relative ml-5 mt-6 rounded-[14px] rounded-tl-[4px] bg-foreground px-5 py-4 text-sm leading-[1.45] text-surface">
-                <Image
-                  src="/icons/message-bubble-opener.svg"
-                  alt=""
-                  width={16}
-                  height={16}
-                  className="absolute -left-4 top-0"
-                />
+              <div className="relative ml-5 mt-6 rounded-[14px] rounded-tl-none bg-foreground px-5 py-4 text-sm leading-[1.45] text-surface before:absolute before:-left-4 before:top-0 before:h-4 before:w-[17px] before:bg-[radial-gradient(circle_farthest-side_at_bottom_left,transparent_94%,var(--foreground)_100%)]">
                 {garment.description}
               </div>
             )}
@@ -458,6 +457,15 @@ export default function GarmentDetailView({
               )}
             </p>
           </section>
+
+          {garment.brand && brandLogo && brandDescription && (
+            <GarmentBrandCard
+              key={brandLogo}
+              name={garment.brand.name}
+              logo={brandLogo}
+              description={brandDescription}
+            />
+          )}
 
           <section className="mt-7">
             <button
@@ -649,10 +657,7 @@ export default function GarmentDetailView({
                   className="button-pill"
                   style={{ backgroundColor: accent, color: accentText }}
                 >
-                  <span
-                    aria-hidden="true"
-                    className="inline-block h-[17px] w-[17px]"
-                  />
+                  <AssetIcon name="proposeTrade" width={16} height={18} />
                   Propose a Trade
                 </Link>
               )}
