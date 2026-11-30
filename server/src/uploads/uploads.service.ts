@@ -1,9 +1,10 @@
 import {
   BadRequestException,
   ForbiddenException,
+  Inject,
   Injectable,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { APP_CONFIG, type ConfigService } from '../config/app-config.module';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'crypto';
@@ -17,7 +18,7 @@ import { CreateUploadUrlDto } from './dto/create-upload-url.dto';
 
 @Injectable()
 export class UploadsService {
-  constructor(private readonly config: ConfigService) {
+  constructor(@Inject(APP_CONFIG) private readonly config: ConfigService) {
     this.client = new S3Client({
       endpoint: this.config.getOrThrow<string>('SUPABASE_S3_ENDPOINT'),
       region: this.config.getOrThrow<string>('SUPABASE_S3_REGION'),

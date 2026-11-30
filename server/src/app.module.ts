@@ -9,7 +9,11 @@ import { PostsModule } from './posts/posts.module';
 import { CatalogsModule } from './catalogs/catalogs.module';
 import { GarmentsModule } from './garments/garments.module';
 import { StoresModule } from './stores/stores.module';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import {
+  APP_CONFIG,
+  AppConfigModule,
+  type ConfigService,
+} from './config/app-config.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { NotificationsModule } from './notifications/notifications.module';
 import { AuthModule } from './auth/auth.module';
@@ -17,12 +21,9 @@ import { UploadsModule } from './uploads/uploads.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-    }),
+    AppConfigModule.forRoot(),
     TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
+      inject: [APP_CONFIG],
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
         host: configService.get<string>('DB_HOST'),
