@@ -9,7 +9,7 @@ import {
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  app.setGlobalPrefix('retag-server/api');
+  app.setGlobalPrefix('/api');
 
   app.useStaticAssets(join(process.cwd(), LEGACY_UPLOADS_DIR), {
     prefix: LEGACY_UPLOADS_PREFIX,
