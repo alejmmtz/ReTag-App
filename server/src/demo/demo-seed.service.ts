@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { hash } from 'argon2';
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager, In } from 'typeorm';
 import { BrandEntity } from '../catalogs/entities/brand.entity';
 import { CategoryEntity } from '../catalogs/entities/category.entity';
 import { ColorEntity } from '../catalogs/entities/color.entity';
@@ -28,6 +28,7 @@ import { demoEvents, demoGarments, demoPeople, demoStore } from './demo-data';
 
 const STORE_ID = '76c9826e-b286-49f4-8d09-341a0374c1fb';
 const DAY = 86_400_000;
+const STORE_DESCRIPTION_PREFIX = 'Demo store featuring ';
 
 @Injectable()
 export class DemoSeedService {
@@ -36,51 +37,60 @@ export class DemoSeedService {
   constructor(private readonly dataSource: DataSource) {}
 
   async seed(): Promise<void> {
-    // The store row is the seed marker. Only this transaction creates it.
+    const existingStore = await this.dataSource
+      .getRepository(StoreEntity)
+      .findOneBy({ id: STORE_ID });
     if (
-      await this.dataSource
-        .getRepository(StoreEntity)
-        .existsBy({ id: STORE_ID })
+      existingStore &&
+      !existingStore.description?.startsWith(STORE_DESCRIPTION_PREFIX)
     )
       return;
 
     await this.dataSource.transaction(async (tx) => {
       await tx.query('SELECT pg_advisory_xact_lock($1)', [1467240614]);
-      if (await tx.existsBy(StoreEntity, { id: STORE_ID })) return;
-
+      const storeToClean = await tx.findOneBy(StoreEntity, { id: STORE_ID });
+      if (storeToClean) {
+        if (storeToClean.description?.startsWith(STORE_DESCRIPTION_PREFIX)) {
+          await this.cleanExistingContent(tx, storeToClean);
+        }
+        return;
+      }
       const now = Date.now();
       const passwordHash = await hash(randomBytes(32));
       const people = await tx.save(
         UserEntity,
-        demoPeople.map((person, index) => ({
-          name: person.name,
-          username: `demo_${person.name.toLowerCase()}`,
-          email: `${person.name.toLowerCase()}@retag-demo.invalid`,
-          phone: `+120255501${String(index).padStart(2, '0')}`,
-          passwordHash,
-          profilePicture: person.photo,
-          role: UserRoleEnum.USER,
-          description: `Demo profile · ${person.description}`,
-          createdAt: new Date(now - (90 + index) * DAY),
-        })),
+        await Promise.all(
+          demoPeople.map(async (person, index) => ({
+            name: person.name,
+            username: await this.availableUsername(
+              tx,
+              person.name.toLowerCase(),
+            ),
+            email: `${person.name.toLowerCase()}@retag-demo.invalid`,
+            phone: `+120255501${String(index).padStart(2, '0')}`,
+            passwordHash,
+            profilePicture: person.photo,
+            role: UserRoleEnum.USER,
+            description: person.description,
+            createdAt: new Date(now - (90 + index) * DAY),
+          })),
+        ),
       );
       const storeUser = await tx.save(UserEntity, {
         name: demoStore.name,
-        username: 'demo_resika',
+        username: await this.availableUsername(tx, 'resika'),
         email: 'resika@retag-demo.invalid',
         phone: '+12025550150',
         passwordHash,
         profilePicture: demoStore.logo,
         role: UserRoleEnum.STORE,
-        description:
-          'Demo profile · Curated vintage, graphic tees and secondhand denim.',
+        description: 'Curated vintage, graphic tees and secondhand denim.',
       });
       const store = await tx.save(StoreEntity, {
         id: STORE_ID,
         userId: storeUser.id,
         storeName: demoStore.name,
-        description:
-          'Demo store featuring curated vintage, graphic tees and secondhand denim.',
+        description: 'Curated vintage, graphic tees and secondhand denim.',
         location: 'Cali, Colombia',
         schedule: 'Saturday and Sunday · 11:00–17:00',
       });
@@ -143,7 +153,7 @@ export class DemoSeedService {
         const tradeOnly = index % 5 === 3;
         const garment = await tx.save(GarmentEntity, {
           name: item.name,
-          description: `Demo listing · ${item.description}`,
+          description: item.description,
           seller,
           store: fromStore ? store : undefined,
           category,
@@ -181,7 +191,7 @@ export class DemoSeedService {
           userId: seller,
           garmentId: garment,
           postType: PostTypeEnum.OFFER,
-          caption: `Demo · ${item.name} by ${item.brand}. ${item.description}`,
+          caption: `${item.name} by ${item.brand}. ${item.description}`,
           createdAt,
         });
         await tx.save(
@@ -195,12 +205,12 @@ export class DemoSeedService {
         startsAt.setUTCHours(20, 0, 0, 0); // 3 p.m. in Cali.
         const event = await tx.save(EventEntity, {
           title: item.title,
-          description: `Demo event · ${item.description}`,
+          description: item.description,
           store,
           status: EventStatusEnum.UPCOMING,
           startsAt,
           endsAt: new Date(startsAt.getTime() + 3 * 60 * 60 * 1000),
-          location: 'Cali, Colombia · demo venue',
+          location: 'Cali, Colombia',
           capacity: 20 + index * 5,
         });
         await tx.save(EventImageEntity, {
@@ -212,7 +222,7 @@ export class DemoSeedService {
           eventId: event,
           userId: storeUser,
           postType: PostTypeEnum.EVENT,
-          caption: `Demo · ${item.title}. ${item.description}`,
+          caption: `${item.title}. ${item.description}`,
           createdAt: new Date(now - (index * 4 + 2) * 60 * 60 * 1000),
         });
         await tx.save(PostImageEntity, {
@@ -224,6 +234,72 @@ export class DemoSeedService {
       this.logger.log(
         `Seeded ${people.length} demo profiles, ${demoGarments.length} garments and ${demoEvents.length} events.`,
       );
+    });
+  }
+
+  private async availableUsername(
+    tx: EntityManager,
+    base: string,
+  ): Promise<string> {
+    let username = base;
+    let suffix = 1;
+    while (await tx.existsBy(UserEntity, { username })) {
+      username = suffix === 1 ? `${base}_vintage` : `${base}_vintage_${suffix}`;
+      suffix++;
+    }
+    return username;
+  }
+
+  private async cleanExistingContent(
+    tx: EntityManager,
+    store: StoreEntity,
+  ): Promise<void> {
+    const usernames = [
+      ...demoPeople.map((person) => person.name.toLowerCase()),
+      'resika',
+    ];
+    const accounts = await tx.findBy(UserEntity, {
+      email: In(usernames.map((name) => `${name}@retag-demo.invalid`)),
+    });
+
+    for (const account of accounts) {
+      const base = account.email.split('@')[0];
+      const username =
+        account.username === `demo_${base}`
+          ? await this.availableUsername(tx, base)
+          : account.username;
+      await tx.update(UserEntity, account.id, {
+        username,
+        description: account.description?.replace(/^Demo profile · /, ''),
+      });
+    }
+
+    const authorIds = accounts.map((account) => account.id);
+    await tx.query(
+      'UPDATE garments SET description = substr(description, length($2) + 1) WHERE seller_id = ANY($1::uuid[]) AND starts_with(description, $2)',
+      [authorIds, 'Demo listing · '],
+    );
+    await tx.query(
+      'UPDATE posts SET caption = substr(caption, length($2) + 1) WHERE user_id = ANY($1::uuid[]) AND starts_with(caption, $2)',
+      [authorIds, 'Demo · '],
+    );
+    await tx.query(
+      `UPDATE events
+       SET description = CASE WHEN starts_with(description, $2) THEN substr(description, length($2) + 1) ELSE description END,
+           location = CASE WHEN location = $3 THEN $4 ELSE location END
+       WHERE store_id = $1 AND (starts_with(description, $2) OR location = $3)`,
+      [
+        store.id,
+        'Demo event · ',
+        'Cali, Colombia · demo venue',
+        'Cali, Colombia',
+      ],
+    );
+    await tx.update(StoreEntity, store.id, {
+      description: store.description?.replace(
+        /^Demo store featuring curated/,
+        'Curated',
+      ),
     });
   }
 }
