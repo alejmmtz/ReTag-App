@@ -15,16 +15,18 @@ export class RegisterStoreDto extends RegisterUserDto {
   @IsOptional()
   @IsString()
   @MaxLength(20)
-  @Matches(/^[a-zA-Z_0-9]+$/, {
-    message:
-      'Socialmedia name only can contain letters (a-z, A-Z), numbers(0-9) and underscores.',
-  })
+  @Matches(/^[a-zA-Z_0-9]+$/)
   socialmedia?: string;
 
   @IsNotEmpty()
   @IsString()
   @MaxLength(40)
   storeName!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  schedule?: string;
 
   @IsOptional()
   @IsString()

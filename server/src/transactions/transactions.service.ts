@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -11,6 +12,7 @@ import { CreateTransactionDto } from './dto/create-transaction.dto';
 import {
   TransactionStatusEnum,
   TransactionTypeEnum,
+  UserRoleEnum,
 } from '../common/types/enums';
 import { FilterTransactionsQueryDto } from './dto/filter-transactions-query.dto';
 import { UpdateTransactionStatusDto } from './dto/update-transaction-status.dto';
@@ -86,31 +88,70 @@ export class TransactionsService {
     return this.transactionsRepository.save(transaction);
   }
 
-  async findAll(buyerId: string, query: FilterTransactionsQueryDto) {
+  async findAll(
+    userId: string,
+    role: UserRoleEnum,
+    query: FilterTransactionsQueryDto,
+  ) {
     return this.transactionsRepository.find({
-      where: {
-        buyerId,
-        ...(query.status && { status: query.status }),
-      },
+      where:
+        role === UserRoleEnum.STORE
+          ? {
+              garment: {
+                seller: {
+                  id: userId,
+                },
+              },
+              ...(query.status && {
+                status: query.status,
+              }),
+            }
+          : {
+              buyerId: userId,
+              ...(query.status && {
+                status: query.status,
+              }),
+            },
+
       relations: {
-        garment: true,
-        tradeGarment: true,
+        buyer: true,
+
+        garment: {
+          seller: true,
+          images: true,
+        },
+
+        tradeGarment: {
+          seller: true,
+          images: true,
+        },
       },
+
       order: {
         createdAt: 'DESC',
       },
     });
   }
 
-  async findOne(buyerId: string, id: string) {
+  async findOne(id: string, userId: string) {
     const transaction = await this.transactionsRepository.findOne({
-      where: {
-        id,
-        buyerId,
-      },
+      where: { id },
+
       relations: {
-        garment: true,
-        tradeGarment: true,
+        buyer: true,
+
+        garment: {
+          seller: true,
+          images: true,
+          size: true,
+          store: true,
+        },
+
+        tradeGarment: {
+          seller: true,
+          images: true,
+          size: true,
+        },
       },
     });
 
@@ -118,15 +159,34 @@ export class TransactionsService {
       throw new NotFoundException('Transaction not found');
     }
 
+    const isBuyer = transaction.buyerId === userId;
+    const isSeller = transaction.garment.seller.id === userId;
+
+    if (!isBuyer && !isSeller) {
+      throw new ForbiddenException('You cannot access this transaction');
+    }
+
     return transaction;
   }
 
   async updateStatus(
-    buyerId: string,
     id: string,
+    userId: string,
     dto: UpdateTransactionStatusDto,
   ) {
-    const transaction = await this.findOne(buyerId, id);
+    const transaction = await this.findOne(id, userId);
+
+    const isSeller = transaction.garment.seller.id === userId;
+
+    if (
+      (dto.status === TransactionStatusEnum.IN_PROGRESS ||
+        dto.status === TransactionStatusEnum.CANCELLED) &&
+      !isSeller
+    ) {
+      throw new ForbiddenException(
+        'Only the garment owner can accept or reject the proposal',
+      );
+    }
 
     transaction.status = dto.status;
 

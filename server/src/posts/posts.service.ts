@@ -9,7 +9,6 @@ import { PostEntity } from './entities/post.entity';
 import { UserLikesEntity } from '../users/entities/user-like.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository, SelectQueryBuilder, DataSource } from 'typeorm';
-import { paginate } from '../common/utils/paginate';
 import {
   POST_RELATIONS,
   POST_SELECT,
@@ -34,6 +33,8 @@ import { UserEntity } from '../users/entities/user.entity';
 import { GarmentEntity } from '../garments/entities/garment.entity';
 import { EventEntity } from '../events/entities/event.entity';
 import { PostImageEntity } from './entities/post-image.entity';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { paginationResponse } from '../common/utils/pagination-response';
 
 @Injectable()
 export class PostsService {
@@ -103,7 +104,7 @@ export class PostsService {
     const ids = rows.map((row) => row.id);
 
     if (ids.length === 0) {
-      return paginate<PostResponse>([], total, page, limit);
+      return paginationResponse<PostResponse>([], total, limit, (page - 1) * limit);
     }
 
     const posts = await this.postsRepository.find({
@@ -121,7 +122,42 @@ export class PostsService {
 
     const data = await this.toPostResponses(orderedPosts, viewerId);
 
-    return paginate(data, total, page, limit);
+    return paginationResponse(data, total, limit, (page - 1) * limit);
+  }
+
+  async findByUser(userId: string, query: PaginationQueryDto) {
+    const { page, limit } = query;
+    const [posts, total] = await this.postsRepository.findAndCount({
+      where: { userId: { id: userId } },
+      relations: { images: true },
+      order: { createdAt: 'DESC' },
+      skip: (page - 1) * limit,
+      take: limit,
+    });
+
+    // Likes de cada post de la página (para la cuadrícula del perfil)
+    const likeRows = posts.length
+      ? await this.likesRepository
+          .createQueryBuilder('like')
+          .select('like.postId', 'postId')
+          .addSelect('COUNT(*)', 'count')
+          .where('like.postId IN (:...ids)', { ids: posts.map((p) => p.id) })
+          .groupBy('like.postId')
+          .getRawMany<{ postId: string; count: string }>()
+      : [];
+    const likesByPost = new Map(
+      likeRows.map((row) => [row.postId, Number(row.count)]),
+    );
+
+    return paginationResponse(
+      posts.map((post) => ({
+        ...post,
+        likesCount: likesByPost.get(post.id) ?? 0,
+      })),
+      total,
+      limit,
+      (page - 1) * limit,
+    );
   }
 
   async findOne(viewerId: string, id: string): Promise<PostDetailResponse> {

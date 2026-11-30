@@ -32,6 +32,11 @@ export class UpdateStoreDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(100)
+  schedule?: string;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(350)
   description?: string;
 

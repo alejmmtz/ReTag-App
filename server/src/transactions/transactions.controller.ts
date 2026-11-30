@@ -18,6 +18,8 @@ import { UpdateTransactionStatusDto } from './dto/update-transaction-status.dto'
 import { requestValidationPipe } from '../common/pipes/pipes';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../common/types/authenticated-request';
+import { Roles, RolesGuard } from '../auth/guards/roles.guard';
+import { UserRoleEnum } from '../common/types/enums';
 
 @Controller('transactions')
 @UseGuards(JwtAuthGuard)
@@ -25,6 +27,8 @@ export class TransactionsController {
   constructor(private readonly transactionsService: TransactionsService) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRoleEnum.USER, UserRoleEnum.STORE)
   create(
     @Req() request: AuthenticatedRequest,
     @Body(requestValidationPipe) dto: CreateTransactionDto,
@@ -35,33 +39,37 @@ export class TransactionsController {
   }
 
   @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRoleEnum.USER, UserRoleEnum.STORE)
   findAll(
     @Req() request: AuthenticatedRequest,
     @Query(requestValidationPipe) query: FilterTransactionsQueryDto,
   ) {
-    const buyerId = request.user.id;
-
-    return this.transactionsService.findAll(buyerId, query);
+    return this.transactionsService.findAll(
+      request.user.id,
+      request.user.role,
+      query,
+    );
   }
 
   @Get(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRoleEnum.USER, UserRoleEnum.STORE)
   findOne(
-    @Req() request: AuthenticatedRequest,
+    @Req() req: AuthenticatedRequest,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    const buyerId = request.user.id;
-
-    return this.transactionsService.findOne(buyerId, id);
+    return this.transactionsService.findOne(id, req.user.id);
   }
 
   @Patch(':id/status')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRoleEnum.USER, UserRoleEnum.STORE)
   updateStatus(
-    @Req() request: AuthenticatedRequest,
+    @Req() req: AuthenticatedRequest,
     @Param('id', ParseUUIDPipe) id: string,
     @Body(requestValidationPipe) dto: UpdateTransactionStatusDto,
   ) {
-    const buyerId = request.user.id;
-
-    return this.transactionsService.updateStatus(buyerId, id, dto);
+    return this.transactionsService.updateStatus(id, req.user.id, dto);
   }
 }
