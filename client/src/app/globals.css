@@ -13,11 +13,11 @@
 
 @layer base {
   body {
-    @apply text-sm leading-relaxed;
+    @apply text-[14px] leading-relaxed;
   }
 
   h1 {
-    @apply text-xl font-semibold leading-tight tracking-tight;
+    @apply text-[24px] font-semibold leading-tight tracking-tight;
   }
 
   h2,
