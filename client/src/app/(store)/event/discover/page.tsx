@@ -8,18 +8,10 @@ import EventListSkeleton from '../../../../components/events/event-list-skeleton
 import StoreCreateSheet from '../../../../components/events/store-create-sheet';
 import { API_URL } from '../../../../lib/api';
 import RoleGuard from "../../../../components/auth/role-guard";
-
-type EventItem = {
-  id: string;
-  title: string;
-  location?: string;
-  startsAt: string;
-  endsAt: string;
-  participantsCount?: number;
-};
+import type { EventListItem } from '../../../../components/events/event-types';
 
 export default function StoreEventsPage() {
-  const [events, setEvents] = useState<EventItem[]>([]);
+  const [events, setEvents] = useState<EventListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [sheetOpen, setSheetOpen] = useState(false);

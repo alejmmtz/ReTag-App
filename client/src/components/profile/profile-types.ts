@@ -1,3 +1,5 @@
+import type { EventListItem } from '../events/event-types';
+
 export type ProfileUser = {
   id: string;
   name: string | null;
@@ -64,11 +66,4 @@ export type StoreProfile = {
   }[];
 };
 
-export type ProfileEvent = {
-  id: string;
-  title: string;
-  startsAt: string;
-  endsAt: string;
-  participantsCount?: number;
-  store?: { id: string; storeName: string };
-};
+export type ProfileEvent = EventListItem;

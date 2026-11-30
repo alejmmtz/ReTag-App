@@ -1,10 +1,7 @@
 import AssetIcon from "../icons/asset-icon";
 import Image from "next/image";
 
-import type {
-  ProfileUser,
-  StoreProfile,
-} from "./profile-types";
+import type { ProfileUser, StoreProfile } from "./profile-types";
 
 type Stat = {
   label: string;
@@ -38,7 +35,6 @@ function Avatar({
 }) {
   return (
     <div className="relative isolate flex h-[290px] w-full items-center justify-center">
-
       {/* USER: emojis detrás */}
       {!isStore && (
         <Image
@@ -73,11 +69,7 @@ function Avatar({
       >
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={src}
-            alt={name}
-            className="h-full w-full object-cover"
-          />
+          <img src={src} alt={name} className="h-full w-full object-cover" />
         ) : (
           name.charAt(0).toUpperCase()
         )}
@@ -118,19 +110,13 @@ function Avatar({
           className="pointer-events-none absolute bottom-[15px] right-[8%] z-20 h-auto w-[100px] rotate-6 select-none"
         />
       )}
-
     </div>
   );
 }
 
 function LogoutIcon() {
   return (
-    <AssetIcon
-      name="logout"
-      className="text-orange"
-      width={20}
-      height={20}
-    />
+    <AssetIcon name="logout" className="text-orange" width={20} height={20} />
   );
 }
 
@@ -147,44 +133,32 @@ export default function ProfileHeader({
 }: Props) {
   const isStore = !!store;
 
-  const displayName =
-    store?.storeName ??
-    user.name ??
-    user.username;
+  const displayName = store?.storeName ?? user.name ?? user.username;
 
-  const handle =
-    store?.socialmedia ??
-    user.username;
+  const handle = store?.socialmedia ?? user.username;
 
   const picture =
-    store?.images.find(
-      (image) => image.isProfile,
-    )?.url ??
-    user.profilePicture;
+    store?.images.find((image) => image.isProfile)?.url ?? user.profilePicture;
 
-  const cover =
-    store?.images.find(
-      (image) => image.isCover,
-    )?.url;
+  const cover = store?.images.find((image) => image.isCover)?.url;
 
-  const description =
-    store?.description ??
-    user.description;
+  const description = store?.description ?? user.description;
 
   return (
     <header className="relative isolate overflow-hidden px-8 pb-8 pt-22">
-
       {/* Fondo */}
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[430px] overflow-hidden">
-
         {isStore ? (
           cover ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={cover}
-              alt=""
-              className="h-full w-full object-cover opacity-45"
-            />
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={cover}
+                alt=""
+                className="h-full w-full object-cover opacity-45"
+              />
+              <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-background from-[2px] via-background/75 to-transparent" />
+            </>
           ) : (
             <div
               className="h-full w-full opacity-30"
@@ -206,27 +180,20 @@ export default function ProfileHeader({
             />
           </>
         )}
-
       </div>
 
       <div>
-
         {/* Barra superior */}
         <div className="absolute inset-x-8 top-18 z-30 flex h-11 items-center justify-between">
-
           {isStore && !isOwn ? (
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Back"
-            className="button-icon bg-grey text-foreground"
-          >
-            <AssetIcon
-              name="chevron"
-              width={9}
-              height={16}
-            />
-          </button>
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Back"
+              className="button-icon bg-grey text-foreground"
+            >
+              <AssetIcon name="chevron" width={9} height={16} />
+            </button>
           ) : isOwn ? (
             <button
               type="button"
@@ -243,19 +210,13 @@ export default function ProfileHeader({
               aria-label="Back"
               className="button-icon image-overlay"
             >
-              <AssetIcon
-                name="chevron"
-                width={9}
-                height={16}
-              />
+              <AssetIcon name="chevron" width={9} height={16} />
             </button>
           )}
-
         </div>
 
         {/* Avatar, nombre y usuario */}
         <div className="flex flex-col items-center text-center">
-
           <Avatar
             src={picture}
             name={displayName}
@@ -264,7 +225,7 @@ export default function ProfileHeader({
             isStore={isStore}
           />
 
-          <h1 className="mt-8 max-w-full truncate text-xl font-semibold leading-tight">
+          <h1 className="-mt-4 max-w-full truncate text-xl font-semibold leading-tight">
             {displayName}
           </h1>
 
@@ -272,12 +233,7 @@ export default function ProfileHeader({
             @{handle}
           </p>
 
-          {action && (
-            <div className="mt-4">
-              {action}
-            </div>
-          )}
-
+          {action && <div className="mt-4">{action}</div>}
         </div>
 
         {/* Estadísticas */}
@@ -289,17 +245,12 @@ export default function ProfileHeader({
             }}
           >
             {stats.map((stat) => (
-              <div
-                key={stat.label}
-                className="min-w-0"
-              >
+              <div key={stat.label} className="min-w-0">
                 <p className="text-xl font-semibold tabular-nums">
                   {stat.value}
                 </p>
 
-                <p className="mt-1 text-xs text-grey">
-                  {stat.label}
-                </p>
+                <p className="mt-1 text-xs text-grey">{stat.label}</p>
               </div>
             ))}
           </div>
@@ -309,11 +260,7 @@ export default function ProfileHeader({
         {isStore && store?.location && (
           <div className="mt-5 flex justify-center">
             <span className="inline-flex max-w-full items-center gap-2 truncate rounded-full border border-[#3A3A3A] px-4 py-1.5 text-sm">
-              <AssetIcon
-                name="location"
-                width={14}
-                height={14}
-              />
+              <AssetIcon name="location" width={14} height={14} />
 
               {store.location}
             </span>
@@ -326,7 +273,6 @@ export default function ProfileHeader({
             {description}
           </p>
         )}
-
       </div>
     </header>
   );

@@ -7,9 +7,10 @@ import {
   useState,
 } from 'react';
 
-import type {
-  CurrentUser,
-  Event,
+import {
+  getEventCoverUrl,
+  type CurrentUser,
+  type Event,
 } from '../../../../components/events/event-types';
 
 import { useRouter } from 'next/navigation';
@@ -337,6 +338,7 @@ const [updatingParticipation, setUpdatingParticipation] =
     );
   }
 
+  const coverUrl = getEventCoverUrl(event.images);
   const profileImage =
   event.store?.images?.find(
     (image) => image.isProfile,
@@ -355,20 +357,26 @@ const [updatingParticipation, setUpdatingParticipation] =
         : null;
 
   return (
-    <main className="flex flex-col bg-background text-foreground mx-auto min-h-dvh w-full max-w-lg px-8 py-12 pt-18 page-enter">
-      <div className="min-w-0 flex-1 pb-8">
-
+    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col bg-background pb-12 text-foreground page-enter">
+      <div className={coverUrl ? 'relative isolate aspect-[4/3] w-full bg-surface' : 'px-8 pt-18'}>
+        {coverUrl && (
+          <>
+            <Image src={coverUrl} alt="" fill unoptimized loading="eager" className="object-cover" />
+            <div className="pointer-events-none absolute inset-x-0 -bottom-px h-2/5 bg-linear-to-t from-background from-[2px] via-background/75 to-transparent" />
+          </>
+        )}
         <button
           type="button"
           onClick={() => router.back()}
           aria-label="Go back"
-          className="text-sm font-light leading-none min-h-11 min-w-11"
+          className={coverUrl ? 'button-icon image-overlay absolute left-8 top-18' : 'min-h-11 min-w-11'}
         >
-          <AssetIcon name="chevron" width={9} height={16} />
+          <AssetIcon name="chevron" width={10} height={18} />
         </button>
+      </div>
 
-        {/* Event content*/}
-        <h1 className="mt-8 text-xl font-semibold">
+      <div className="min-w-0 flex-1 px-8 pb-8">
+        <h1 className={`${coverUrl ? 'mt-2' : 'mt-8'} text-xl font-semibold`}>
           {event.title}
         </h1>
 
@@ -377,9 +385,12 @@ const [updatingParticipation, setUpdatingParticipation] =
 
           <div className="h-[52px] w-[52px] shrink-0 overflow-hidden rounded-full bg-surface">
         {profileImage ? (
-            <img
+            <Image
             src={profileImage.url}
             alt={event.store?.storeName ?? 'Store'}
+            width={52}
+            height={52}
+            unoptimized
             className="h-full w-full object-cover"
             />
         ) : (
@@ -518,7 +529,7 @@ const [updatingParticipation, setUpdatingParticipation] =
 
 {/* Store mode - owner */}
 {mode === 'store' && isOwner && (
-  <div className="shrink-0 border-t border-line bg-background py-5">
+  <div className="mx-8 shrink-0 border-t border-line bg-background py-5">
     <div className="grid grid-cols-2 gap-3 min-w-0">
       {/* Edit */}
       <button
@@ -550,7 +561,7 @@ const [updatingParticipation, setUpdatingParticipation] =
 
         {/* user mode and other stores event */}
         {mode === 'user' && !isOwner && (
-        <div className="shrink-0 border-t border-line bg-background py-5">
+        <div className="mx-8 shrink-0 border-t border-line bg-background py-5">
             <button
             type="button"
             onClick={handleParticipation}

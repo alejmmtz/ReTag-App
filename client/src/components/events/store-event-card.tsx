@@ -3,22 +3,10 @@
 import AssetIcon from '../icons/asset-icon';
 import Image from 'next/image';
 import Link from 'next/link';
-
-type EventItem = {
-  id: string;
-  title: string;
-  startsAt: string;
-  endsAt: string;
-  participantsCount?: number;
-
-  store?: {
-    id: string;
-    storeName: string;
-  };
-};
+import { getEventCoverUrl, type EventListItem } from './event-types';
 
 type Props = {
-  event: EventItem;
+  event: EventListItem;
   mode: 'user' | 'store';
 };
 
@@ -46,21 +34,26 @@ export default function StoreEventCard({
   event,
   mode,
 }: Props) {
+  const coverUrl = getEventCoverUrl(event.images);
+
   return (
     <Link
       href={`/event/${event.id}?mode=${mode}`}
       className="block w-full rounded-[18px] border border-[#6C6C6C] bg-transparent p-4"
     >
       <div className="flex items-center gap-4">
-        {/* Illustration */}
-        <div className="flex h-[78px] w-[78px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-blue">
-          <Image
-            src="/illustrations/star.png"
-            alt=""
-            width={70}
-            height={70}
-            className="h-[70px] w-[70px] object-contain"
-          />
+        <div className="relative flex size-[78px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-blue">
+          {coverUrl ? (
+            <Image src={coverUrl} alt="" fill unoptimized className="object-cover" />
+          ) : (
+            <Image
+              src="/illustrations/star.png"
+              alt=""
+              width={70}
+              height={70}
+              className="h-[70px] w-[70px] object-contain"
+            />
+          )}
         </div>
 
         {/* Event info */}
