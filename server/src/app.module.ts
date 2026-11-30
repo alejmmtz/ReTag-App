@@ -15,6 +15,7 @@ import {
   type ConfigService,
 } from './config/app-config.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import pg from 'pg';
 import { NotificationsModule } from './notifications/notifications.module';
 import { AuthModule } from './auth/auth.module';
 import { UploadsModule } from './uploads/uploads.module';
@@ -26,6 +27,7 @@ import { UploadsModule } from './uploads/uploads.module';
       inject: [APP_CONFIG],
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
+        driver: pg,
         host: configService.get<string>('DB_HOST'),
         port: Number(configService.get<string>('DB_PORT')),
         username: configService.get<string>('DB_USERNAME'),
