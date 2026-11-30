@@ -119,6 +119,7 @@ export class EventsService {
         }),
       },
       relations: {
+        images: true,
         store: {
           images: true,
         },
@@ -151,6 +152,7 @@ export class EventsService {
         id,
       },
       relations: {
+        images: true,
         store: {
           images: true,
         },
@@ -272,6 +274,7 @@ export class EventsService {
       },
       relations: {
         event: {
+          images: true,
           store: true,
         },
       },
@@ -304,6 +307,7 @@ export class EventsService {
         },
       },
       relations: {
+        images: true,
         store: {
           images: true,
         },

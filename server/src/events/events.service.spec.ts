@@ -31,6 +31,7 @@ void describe('EventsServiceTest', () => {
   };
 
   const eventParticipantsRepositoryMock = {
+    count: jest.fn<() => Promise<number>>().mockResolvedValue(0),
     findOne:
       jest.fn<(options: any) => Promise<EventParticipantEntity | null>>(),
     create: jest.fn(),
@@ -234,13 +235,15 @@ void describe('EventsServiceTest', () => {
 
     const result = await service.findAll({});
 
-    expect(result).toEqual(events);
+    expect(result).toEqual(
+      events.map((event) => ({ ...event, participantsCount: 0 })),
+    );
 
     expect(eventsRepositoryMock.find).toHaveBeenCalledWith({
       where: {},
       relations: {
         images: true,
-        store: true,
+        store: { images: true },
       },
       order: {
         startsAt: 'ASC',
@@ -262,7 +265,7 @@ void describe('EventsServiceTest', () => {
 
     const result = await service.findOne(eventId);
 
-    expect(result).toEqual(event);
+    expect(result).toEqual({ ...event, participantsCount: 0 });
 
     expect(eventsRepositoryMock.findOne).toHaveBeenCalledWith({
       where: {
@@ -270,7 +273,7 @@ void describe('EventsServiceTest', () => {
       },
       relations: {
         images: true,
-        store: true,
+        store: { images: true },
       },
     });
   });
