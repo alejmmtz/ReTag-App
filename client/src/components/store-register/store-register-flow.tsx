@@ -236,13 +236,6 @@ export default function StoreRegisterFlow() {
     setStep(step - 1);
   }
 
-  const progress =
-    step === 1
-      ? "33%"
-      : step === 2
-        ? "66%"
-        : "100%";
-
   return (
     <main className="min-h-dvh bg-background text-foreground">
       <div className="mx-auto w-full max-w-lg px-6 py-8 page-enter">
@@ -275,14 +268,6 @@ export default function StoreRegisterFlow() {
           <h1 className="flex-1 text-lg font-semibold">
             Create your store
           </h1>
-        </div>
-
-        {/* Progress */}
-        <div className="mb-8 h-1 w-full overflow-hidden rounded-full bg-surface">
-          <div
-            className="h-full rounded-full bg-blue transition-all duration-300"
-            style={{ width: progress }}
-          />
         </div>
 
         <div

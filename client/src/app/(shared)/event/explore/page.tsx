@@ -15,6 +15,7 @@ import type {
   Event,
 } from '../../../../components/events/event-types';
 import StoreEventCard from '../../../../components/events/store-event-card';
+import EventListSkeleton from '../../../../components/events/event-list-skeleton';
 
 type Tab =
   | 'explore'
@@ -37,22 +38,24 @@ export default function UserEventsPage() {
   useState(false);
 
   useEffect(() => {
+    const request = new AbortController();
+
     async function loadEvents() {
       try {
-        setLoading(true);
-        setError('');
-
         if (activeTab === 'explore') {
           const response = await fetch(
             `${API_URL}/events`,
             {
               cache: 'no-store',
+              signal: request.signal,
             },
           );
 
           const data = await response
             .json()
             .catch(() => null);
+
+          if (request.signal.aborted) return;
 
           if (!response.ok) {
             setError(
@@ -88,12 +91,15 @@ export default function UserEventsPage() {
                 `Bearer ${token}`,
             },
             cache: 'no-store',
+            signal: request.signal,
           },
         );
 
         const data = await response
           .json()
           .catch(() => null);
+
+        if (request.signal.aborted) return;
 
         if (!response.ok) {
           setError(
@@ -106,16 +112,24 @@ export default function UserEventsPage() {
 
         setEvents(data);
       } catch {
-        setError(
-          'The server could not be reached.',
-        );
+        if (!request.signal.aborted) {
+          setError('The server could not be reached.');
+        }
       } finally {
-        setLoading(false);
+        if (!request.signal.aborted) setLoading(false);
       }
     }
 
     loadEvents();
+    return () => request.abort();
   }, [activeTab]);
+
+  function changeTab(tab: Tab) {
+    if (tab === activeTab) return;
+    setLoading(true);
+    setError('');
+    setActiveTab(tab);
+  }
 
   return (
     <main className="bg-background text-foreground mx-auto min-h-dvh w-full max-w-lg px-8 py-12 pt-18 page-enter">
@@ -131,7 +145,7 @@ export default function UserEventsPage() {
           <button
             type="button"
             onClick={() =>
-              setActiveTab('explore')
+              changeTab('explore')
             }
             className={`h-[35px] rounded-full border text-sm font-medium transition ${
               activeTab === 'explore'
@@ -145,7 +159,7 @@ export default function UserEventsPage() {
           <button
             type="button"
             onClick={() =>
-              setActiveTab('mine')
+              changeTab('mine')
             }
             className={`h-[35px] rounded-full border text-sm font-medium transition ${
               activeTab === 'mine'
@@ -159,11 +173,7 @@ export default function UserEventsPage() {
 
         {/* Events */}
         <div key={activeTab} className="mt-10 space-y-4 page-enter">
-          {loading && (
-            <p className="text-grey">
-              Loading...
-            </p>
-          )}
+          {loading && <EventListSkeleton />}
 
           {error && (
             <p className="text-red-400">

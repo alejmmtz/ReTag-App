@@ -16,6 +16,7 @@ import { withOfferImagesForPosts } from "../posts/post-images";
 import { ApiError, authFetch, clearSession } from "../../lib/authInfo";
 import { ClosetGrid, PostsGrid } from "./profile-grids";
 import ProfileHeader from "./profile-header";
+import ProfileSkeleton from "./profile-skeleton";
 import type {
   MyStatistics,
   Paginated,
@@ -250,15 +251,7 @@ export default function ProfileView({ userId, storeMode = false }: Props) {
   }
 
   if (!user || !me || !posts || !garments || (storeMode && !store)) {
-    return (
-      <main className="bg-background text-foreground mx-auto min-h-dvh w-full max-w-lg px-8 py-12 pt-18 page-enter">
-        <div className="mx-auto w-full max-w-lg space-y-4">
-          <div className="h-[84px] w-full animate-pulse rounded-[22px] bg-surface" />
-          <div className="h-[72px] w-full animate-pulse rounded-[18px] bg-surface" />
-          <div className="h-[240px] w-full animate-pulse rounded-[18px] bg-surface" />
-        </div>
-      </main>
-    );
+    return <ProfileSkeleton />;
   }
 
   const accent = ACCENT[user.role];

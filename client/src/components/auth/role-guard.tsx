@@ -20,11 +20,13 @@ type MeResponse = {
 type Props = {
   role: Role;
   children: React.ReactNode;
+  fallback?: React.ReactNode;
 };
 
 export default function RoleGuard({
   role,
   children,
+  fallback,
 }: Props) {
   const router = useRouter();
   const [allowed, setAllowed] = useState(false);
@@ -71,7 +73,7 @@ export default function RoleGuard({
   }, [role, router]);
 
   if (!allowed) {
-    return (
+    return fallback ?? (
       <main className="flex min-h-dvh items-center justify-center bg-background text-foreground">
         <p className="text-sm text-grey">
           Loading...

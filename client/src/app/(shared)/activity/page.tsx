@@ -9,6 +9,7 @@ import {
 import CreateAction from "../../../components/navigation/create-action";
 import StoreCreateSheet from "../../../components/events/store-create-sheet";
 import UserCreateSheet from "../../../components/events/user-create-sheet";
+import Skeleton from "../../../components/feedback/skeleton";
 
 import StoreBottomNav from "../../../components/navigation/store-bottom-nav";
 import UserBottomNav from "../../../components/navigation/user-bottom-nav";
@@ -270,10 +271,21 @@ export default function ActivityPage() {
 
   if (loading) {
     return (
-      <main className="mx-auto min-h-dvh w-full max-w-lg bg-background px-8 py-12 pt-18 text-foreground">
-        <p className="text-sm text-grey">
-          Loading...
-        </p>
+      <main className="mx-auto min-h-dvh w-full max-w-lg bg-background px-8 pb-32 pt-18 text-foreground page-enter">
+        <h1 className="text-xl font-semibold">Your Activity</h1>
+        <div role="status">
+          <span className="sr-only">Loading activity</span>
+          {role !== "store" && <Skeleton className="mt-5 h-14 w-5/6" />}
+          <div className="mt-8 grid grid-cols-2 gap-3">
+            <Skeleton className="h-14" />
+            <Skeleton className="h-14" />
+          </div>
+          <div className="mt-8 space-y-4">
+            <Skeleton className="h-36" />
+            <Skeleton className="h-36" />
+          </div>
+        </div>
+        {role === "store" ? <StoreBottomNav /> : role === "user" ? <UserBottomNav /> : null}
       </main>
     );
   }

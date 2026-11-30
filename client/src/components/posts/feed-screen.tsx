@@ -15,6 +15,7 @@ import StoreBottomNav from "../navigation/store-bottom-nav";
 import UserBottomNav from "../navigation/user-bottom-nav";
 import { ApiError, authFetch, clearSession } from "../../lib/authInfo";
 import FeedFilterSelect from "./feed-filter-select";
+import Skeleton from "../feedback/skeleton";
 import PostCard from "./post-card";
 import { withOfferImagesForPosts } from "./post-images";
 import UserSearchResults from "./user-search-results";
@@ -351,9 +352,9 @@ export default function FeedScreen({ role }: Props) {
             {loading && (
               <div className="mt-6 space-y-5">
                 {[0, 1].map((item) => (
-                  <div
+                  <Skeleton
                     key={item}
-                    className="aspect-[4/5] w-full animate-pulse rounded-[22px] bg-surface"
+                    className="aspect-[4/5] w-full"
                   />
                 ))}
               </div>

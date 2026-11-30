@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import ProfileView from '../../../../components/profile/profile-view';
+import ProfileSkeleton from '../../../../components/profile/profile-skeleton';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -14,7 +15,7 @@ async function ProfileById({ params }: Props) {
 
 export default function ProfilePage({ params }: Props) {
   return (
-    <Suspense fallback={<main className="bg-background mx-auto min-h-dvh w-full max-w-lg px-8 py-12 pt-18 page-enter" />}>
+    <Suspense fallback={<ProfileSkeleton />}>
       <ProfileById params={params} />
     </Suspense>
   );
