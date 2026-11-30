@@ -19,6 +19,7 @@ import pg from 'pg';
 import { NotificationsModule } from './notifications/notifications.module';
 import { AuthModule } from './auth/auth.module';
 import { UploadsModule } from './uploads/uploads.module';
+import { DemoSeedService } from './demo/demo-seed.service';
 
 @Module({
   imports: [
@@ -51,6 +52,6 @@ import { UploadsModule } from './uploads/uploads.module';
     UploadsModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, DemoSeedService],
 })
 export class AppModule {}
