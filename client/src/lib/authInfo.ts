@@ -1,5 +1,7 @@
 import { API_URL } from './api';
 
+export const ACCESS_TOKEN_KEY = 'access_token';
+
 // Error que se lanza cuando la API responde con un estado distinto.
 export class ApiError extends Error {
   status: number;
@@ -12,7 +14,7 @@ export class ApiError extends Error {
 
 export function getToken(): string | null {
   try {
-    return localStorage.getItem('access_token');
+    return localStorage.getItem(ACCESS_TOKEN_KEY);
   } catch {
     return null;
   }
@@ -20,7 +22,7 @@ export function getToken(): string | null {
 
 export function clearSession() {
   try {
-    localStorage.removeItem('access_token');
+    localStorage.removeItem(ACCESS_TOKEN_KEY);
   } catch {
     // localStorage puede estar bloqueado (modo privado)en ese caso, no hay nada que borrar.
   }

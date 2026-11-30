@@ -94,7 +94,58 @@
   }
 }
 
+.app-launcher {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  place-items: center;
+  background: var(--background);
+}
+
+[data-retag-launch] .app-launcher {
+  display: grid;
+  animation: app-launcher-exit 1.25s ease-in-out both;
+}
+
+.app-launcher-logo {
+  width: min(51vw, 220px);
+  height: auto;
+}
+
+[data-retag-launch] .app-launcher-logo {
+  animation: app-launcher-reveal 650ms 100ms ease-out both;
+}
+
+[data-retag-launch] body:focus-within .app-launcher {
+  display: none;
+}
+
+@keyframes app-launcher-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes app-launcher-exit {
+  0%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  [data-retag-launch] .app-launcher {
+    display: none;
+  }
+
   *,
   *::before,
   *::after {
