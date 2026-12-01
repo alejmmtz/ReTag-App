@@ -12,16 +12,16 @@
   <strong>
 ReTag is a full-stack university project with the philosophy of serving as a digital platform that drives the growth of circular fashion. We are currently working with Nest.js, Next.js, TypeORM, and a PostgreSQL database to provide industry-level technology that ensures the project’s goals are met.
 </strong><br>
-
 </p>
 
 </br>
-  <p align="center">
-    <a href="#deployment"><strong>View Demo</strong></a>
-    &middot;
-    <a href="https://github.com/alejmmtz/ReTag-App/issues/new?labels=bug&template=bug-report---.md"><strong>Report Bug</strong></a>
 
-  </p>
+<p align="center">
+  <a href="https://retag-app-client.vercel.app/"><strong>View Demo</strong></a>
+  &middot;
+  <a href="https://github.com/alejmmtz/ReTag-App/issues/new?labels=bug&template=bug-report---.md"><strong>Report Bug</strong></a>
+</p>
+
 </br>
 
 <div align="center">
@@ -44,10 +44,12 @@ ReTag is a full-stack university project with the philosophy of serving as a dig
   - [Frontend–Backend Integration](#frontendbackend-integration)
   - [Architecture Diagram](#architecture-diagram)
   - [Backend Modules](#backend-modules)
+  - [Image Storage](#image-storage)
 - [Frontend Structure](#frontend-structure)
 - [Authentication & Authorization](#authentication--authorization)
 - [UI States & Error Handling](#ui-states--error-handling)
 - [Database Model](#database-model)
+- [Data Dictionary](#data-dictionary)
 - [Installation](#installation)
   - [Prerequisites](#prerequisites)
   - [NestJs Settings](#nestjs-settings)
@@ -59,10 +61,12 @@ ReTag is a full-stack university project with the philosophy of serving as a dig
 - [Development](#development)
 - [Testing](#testing)
 - [Challenges & Decisions](#challenges--decisions)
+- [Known Limitations](#known-limitations)
 - [Deployment](#deployment)
 - [Demo Credentials](#demo-credentials)
+- [AI Usage](#ai-usage)
 - [Our Team](#our-team)
-  
+
 </br>
 
 ## About the Project
@@ -80,7 +84,8 @@ Currently, there are multiple physical and digital channels to meet this demand,
 
 ReTag will build an ecosystem rather than offering just a single, one-off feature. It will address gaps in interactivity, transactional capabilities, and security by providing an experience that is low-cognitive-load for the seller and highly engaging for the buyer. It will redefine the concept of traditional e-commerce by merging physical, hybrid, and virtual environments through dynamic scrolling, innovative garment presentations, and flexible exchange options, transforming the way secondhand clothing is sold and purchased.
 
-Finally, at ReTag, we aim to provide the best user experience. We incorporate our eco-friendly philosophy into every aspect of our app and proudly exclude technologies such as artificial intelligence from our experience, because beauty comes from human driven community. Join us, were we can help reduce our impact on the planet while enjoying our shared passion for dressing well.</p>
+Finally, at ReTag, we aim to provide the best user experience. We incorporate our eco-friendly philosophy into every aspect of our app and proudly exclude technologies such as artificial intelligence from our experience, because beauty comes from human driven community. Join us, were we can help reduce our impact on the planet while enjoying our shared passion for dressing well.
+</p>
 
 </br>
 
@@ -91,7 +96,8 @@ Finally, at ReTag, we aim to provide the best user experience. We incorporate ou
   - **For sales:** Tracking of sales progress for both buyer and seller, options to contact the seller, a customer support menu, positive messages that reinforce the purchase, and a sales funnel mockup.
   - **For exchanges:** Option to have an exchange menu where features are compared so the user can determine whether the trade-in is worthwhile and what it entails; as if it were a personal experience, it can include background music and a progress bar.
   - **For purchases:** Order tracking for the buyer; the ability to view posts and their content; product statistics relevant to the buyer; information about the brand being purchased (if it’s in the database) and its history, finally the environmental impact of the purchase.
-    </br></br>
+
+</br></br>
 
 - **Feature 2 - Social Feed**: In the app, we’ll manage a social media feed that hosts different types of posts, including:
   - **Show Off Posts:** Related to Garments purchased by users who later show them off on the app, thereby increasing the visibility and completeness of the transactions.
@@ -99,19 +105,22 @@ Finally, at ReTag, we aim to provide the best user experience. We incorporate ou
   - **Offer Posts:** Offers from Garment sellers in post format to increase product visibility and secure a spot in the app's feed.
   - **Event Posts:** Related to events hosted by clothing stores and the app used to invite the community to a specific gathering based on shared interests and goals.
 
-  All posts can have likes, captions, and creation dates, and can be viewed later from the user’s profile.
+All posts can have likes, captions, and creation dates, and can be viewed later from the user’s profile.
 
-  In addition to the main feed, there’s a horizontal Reels-style search feed where you can view Garments on offer using a pseudo-algorithm. And, of course, there’s also the product search tab with a filter search bar.
-  </br></br>
+In addition to the main feed, there’s a horizontal Reels-style search feed where you can view Garments on offer using a pseudo-algorithm. And, of course, there’s also the product search tab with a filter search bar.
+
+</br></br>
 
 - **Feature 3 - Events at ReTag:** It allows users to discover, participate in, and share events related to circular fashion, promoting interaction and a sense of community.
 
-  And it gives every verified store the opportunity to create an event for its followers, with the goal of bringing the entire community together and establishing the hybrid connection that is central to our business model.
+And it gives every verified store the opportunity to create an event for its followers, with the goal of bringing the entire community together and establishing the hybrid connection that is central to our business model.
 
-  There are two types of events:
+There are two types of events:
+
   - **In-person:** In-person events are invitations to local events in which ReTag continues to participate, but only as an invitation platform.
   - **Virtual:** While virtual events are often hosted by us, where users can upload their clothing and offer content based on the proposed theme.
-    </br></br>
+
+</br></br>
 
 - **Feature 4 - Who Are You? On Another Level**: At ReTag, we take your identity and your participation in our platform very seriously. We want both users and stores to be able to take control of their content and sales to the next level. Furthermore, our main goal is for our app to foster a constant sense of community where each of us feels the importance of our role in the project. We provide personalized support and tailor your experience to your needs.
 
@@ -184,6 +193,10 @@ The `common` directory contains shared resources used throughout the backend, in
 
 This modular structure allows ReTag to separate responsibilities while keeping the different parts of the application connected.
 
+### Image Storage
+
+ReTag uses Supabase Storage for uploaded images. The frontend requests a signed upload URL through the authenticated `POST /uploads` endpoint. The backend validates the request and generates the signed URL using the Supabase S3-compatible configuration. The frontend then uploads the file with a `PUT` request and stores the returned public URL with the corresponding resource.
+
 </br>
 
 ## Frontend Structure
@@ -196,7 +209,30 @@ The frontend includes user and store experiences, with navigation and available 
 
 List and exploration views provide access to content, while detail views display information related to individual resources such as garments and events.
 
-<!-- D3: Document the actual frontend folder structure and static and dynamic routes. -->
+The frontend is located inside the `client` directory and uses the Next.js App Router. The main routes include:
+
+```text
+client/src/app/
+│
+├── /
+├── /login
+├── /sign-up
+│   ├── /sign-up/user
+│   └── /sign-up/store
+├── /feed
+├── /home
+├── /profile
+│   └── /profile/[id]
+├── /store
+├── /activity
+├── /bag
+├── /event
+│   └── /event/[id]
+├── /garment/[id]
+└── /transaction/[id]
+```
+
+User and Store accounts share some routes and reusable components, while navigation and available actions are adapted according to the authenticated role.
 
 ### Reusable Components
 
@@ -208,9 +244,11 @@ Reusable components reduce code duplication and maintain consistency between dif
 
 ### Hooks & State Management
 
-React hooks support interactive interfaces and reusable stateful logic. Custom hooks should encapsulate functionality used across multiple components.
+React hooks support interactive interfaces and reusable stateful logic.
 
-<!-- D3: Add the actual custom hooks implemented in the frontend, including their names and purposes. -->
+The current implementation mainly uses React built-in hooks such as `useState`, `useEffect`, `useCallback` and `useRef` for local state, asynchronous requests, pagination and interactive behavior.
+
+Shared authentication request logic is centralized in the reusable `authFetch` helper.
 
 ### Forms & API Integration
 
@@ -222,7 +260,7 @@ The backend remains responsible for validating submitted data and applying busin
 
 The frontend is designed around ReTag's visual identity and aims to adapt to different viewport sizes while maintaining readable content, usable forms and coherent navigation.
 
-<!-- D3: Add tested screen sizes and any responsive limitations. -->
+The current interface follows a mobile-first approach. Main screens use centered, width-limited containers so the mobile experience remains consistent on larger viewports. The final product is primarily optimized for phone-sized layouts.
 
 </br>
 
@@ -238,9 +276,39 @@ The authenticated session must be used for protected API requests, and access to
 2. The frontend sends the credentials to the authentication endpoint.
 3. The backend validates the credentials and returns the authentication response.
 4. The frontend uses the authenticated session when making protected API requests.
-5. Logging out must clear or invalidate the local session as appropriate and prevent further access to protected screens without authentication.
+5. Logging out clears the local session and prevents further authenticated requests.
 
-<!-- D3: Confirm the token storage mechanism, logout implementation and protected route strategy. -->
+The authentication response contains a JWT access token.
+
+The frontend stores the token in `localStorage`. Protected API calls use the reusable `authFetch` helper, which sends the token in the:
+
+```text
+Authorization: Bearer <token>
+```
+
+header.
+
+The backend validates protected requests using `JwtAuthGuard`.
+
+The JWT strategy retrieves the authenticated user and exposes:
+
+```text
+id
+email
+role
+```
+
+through `request.user`.
+
+The frontend can retrieve this information through:
+
+```text
+GET /auth/me
+```
+
+Logging out removes the token from `localStorage` and redirects the user to the login flow.
+
+Role-specific backend actions are additionally protected with `RolesGuard` and `@Roles(...)`.
 
 ### Role-Based Experience
 
@@ -253,14 +321,36 @@ ReTag provides different experiences depending on the authenticated account.
 | Join and leave events | Create, edit and delete their own events |
 | Navigate the regular user experience | Navigate the store experience |
 
-The frontend adapts navigation and available actions according to the role. The backend must enforce the corresponding permissions and ownership rules, independently of the interface.
+The frontend adapts navigation and available actions according to the role. The backend enforces the corresponding permissions and ownership rules independently of the interface.
+
+User and Store are separate account roles selected during registration.
+
+A User account is registered with:
+
+```text
+USER
+```
+
+A Store account is registered with:
+
+```text
+STORE
+```
+
+and is additionally linked to a `StoreEntity` that contains store-specific information such as the store name, description, location, schedule and images.
+
+The role is not converted from User to Store after registration.
 
 ### Unauthorized Responses
 
-- **401 Unauthorized:** Indicates that authentication is missing or invalid. Protected access should require a valid session.
+- **401 Unauthorized:** Indicates that authentication is missing or invalid.
 - **403 Forbidden:** Indicates that an authenticated user does not have permission to perform the requested action.
 
-<!-- D3: Verify the actual frontend behavior for unauthorized and forbidden responses. -->
+Authenticated frontend requests use `authFetch`, which throws an `ApiError` when the API responds with an error status.
+
+Screens that receive a `401` clear the local session and redirect the user to `/login`.
+
+A `403` indicates that the current authenticated role does not have permission to perform the requested backend action.
 
 </br>
 
@@ -279,7 +369,9 @@ The following states define the expected behavior for the application:
 
 Backend validation and business-rule errors should be communicated through the interface without exposing sensitive technical details.
 
-<!-- D3: Verify these states and add screenshots of their actual implementations. -->
+These states are implemented across the main frontend flows, including the feed, profiles, events, activity and transaction views.
+
+Loading placeholders, empty-state messages and API error feedback are displayed according to the result of each request.
 
 </br>
 
@@ -292,6 +384,36 @@ The following diagram represents the current relational database model used by R
 </p>
 
 The current model connects the main entities required by the platform, including users, stores, garments, posts, events, transactions and their related information.
+
+</br>
+
+## Data Dictionary
+
+The following table summarizes the main entities of the final ReTag database model.
+
+| Entity | Main fields | Type / Relation | Description |
+| --- | --- | --- | --- |
+| `UserEntity` | `id`, `name`, `username`, `email`, `phone`, `profilePicture`, `createdAt`, `role`, `description` | UUID, varchar, enum | Represents an authenticated ReTag account. The role is `USER` or `STORE`. |
+| `StoreEntity` | `id`, `userId`, `storeName`, `socialmedia`, `schedule`, `location`, `description` | One-to-one with User | Stores the additional information associated with a Store account. |
+| `GarmentEntity` | `id`, `name`, `description`, `material`, `datePurchased`, `status`, `waterSaved`, `condition`, `price`, `transactionType`, `createdAt` | Relations with seller, store, category, size, brand, colors, tags and images | Represents a garment published inside ReTag. |
+| `PostEntity` | `id`, `userId`, `caption`, `postType`, `garmentId`, `eventId`, `createdAt` | Many-to-one with User and optional Garment/Event | Represents content displayed in the social feed. |
+| `EventEntity` | `id`, `store`, `title`, `description`, `status`, `startsAt`, `endsAt`, `location`, `capacity`, `createdAt` | Many-to-one with Store | Represents an event created by a Store. |
+| `TransactionEntity` | `id`, `buyerId`, `garmentId`, `transactionType`, `tradeGarmentId`, `status`, `createdAt` | Relations with buyer and garments | Represents sale and trade proposals and their current status. |
+| `BagEntity` | `userId`, `garmentId`, `createdAt` | Composite key with User and Garment | Represents garments saved in a user's bag. |
+| `GarmentImageEntity` | `id`, `url`, `isCover`, `garment` | Many-to-one with Garment | Stores garment images and identifies the cover image. |
+| `EventImageEntity` | `id`, `url`, `isCover`, `event` | Many-to-one with Event | Stores event images and identifies the cover image. |
+| `StoreImage` | `id`, `url`, `isCover`, `isProfile`, `store` | Many-to-one with Store | Stores profile and cover images associated with a Store. |
+
+The main transaction status values are:
+
+```text
+pending
+in_progress
+completed
+canceled
+```
+
+A `pending` transaction represents a proposal awaiting a response, an `in_progress` transaction represents an accepted proposal, and a `completed` transaction represents a finalized transaction.
 
 </br>
 
@@ -328,18 +450,16 @@ npm install
 
 ### Frontend Setup
 
-Open a separate terminal from the repository root. Navigate to the directory that contains the Next.js application and install its dependencies.
-
-<!-- D3: Replace FRONTEND_DIRECTORY with the actual frontend folder. -->
+Open a separate terminal from the repository root.
 
 ```bash
-cd FRONTEND_DIRECTORY
+cd client
 npm install
 ```
 
 ### Environment Configuration
 
-The backend uses environment variables to manage local configuration, database access and authentication settings.
+The backend uses environment variables to manage local configuration, database access, authentication and image storage.
 
 Create a `.env` file inside the `server` directory using `.env.example` as reference.
 
@@ -352,13 +472,21 @@ Configure the required values according to your local environment.
 Example:
 
 ```env
-PORT=3000
+PORT=3001
 
 DB_HOST=localhost
 DB_PORT=5433
 DB_USERNAME=postgres
 DB_PASSWORD=your_password
-DB_DATABASE=retag
+DB_DATABASE=retag_db
+
+JWT_SECRET=your_jwt_secret
+
+SUPABASE_S3_ENDPOINT=
+SUPABASE_S3_REGION=us-east-1
+SUPABASE_S3_ACCESS_KEY_ID=
+SUPABASE_S3_SECRET_ACCESS_KEY=
+SUPABASE_PUBLIC_URL=
 ```
 
 The `.env.example` file documents the variables required to run the application without exposing private credentials.
@@ -369,19 +497,13 @@ The `.env.example` file documents the variables required to run the application 
 
 Configure the Next.js frontend to use the backend API URL.
 
-For local development, the API base URL is:
+Create a `.env.local` file inside the `client` directory.
 
-```text
-http://localhost:3000/retag-server/api
-```
-
-<!-- D3: Replace API_BASE_URL_VARIABLE with the actual environment variable used by the frontend. -->
+For local development:
 
 ```env
-API_BASE_URL_VARIABLE=http://localhost:3000/retag-server/api
+NEXT_PUBLIC_API_URL=http://localhost:3001/api
 ```
-
-Use the environment configuration file expected by the frontend.
 
 Never expose database credentials, authentication secrets or other private backend configuration through the frontend environment.
 
@@ -390,6 +512,8 @@ Never expose database credentials, authentication secrets or other private backe
 Start the PostgreSQL database using Docker:
 
 ```bash
+# From the repository root
+cd server
 docker compose up -d
 ```
 
@@ -402,10 +526,10 @@ npm run start:dev
 The local API can then be accessed using:
 
 ```text
-http://localhost:3000/retag-server/api
+http://localhost:3001/api
 ```
 
-If another port is configured in the `.env` file, replace `3000` with the corresponding value.
+If another port is configured in the `.env` file, replace `3001` with the corresponding value.
 
 </br>
 
@@ -413,19 +537,17 @@ In a separate terminal, navigate to the frontend directory and start the Next.js
 
 ```bash
 # From the repository root
-cd FRONTEND_DIRECTORY
-npm run dev -- --port 3001
+cd client
+npm run dev
 ```
 
-The suggested frontend address is:
+The default frontend address is:
 
 ```text
-http://localhost:3001
+http://localhost:3000
 ```
 
-This example uses a different port from the local backend to avoid conflicts.
-
-Verify the actual frontend development script and port configuration. If the browser accesses the backend directly, its origin must be allowed by the backend's CORS configuration.
+The frontend and backend use different local ports to avoid conflicts.
 
 Keep the database, backend and frontend running during local integration testing.
 
@@ -459,7 +581,7 @@ The current API includes endpoints related to:
 ### Local Base URL
 
 ```text
-http://localhost:3000/retag-server/api
+http://localhost:3001/api
 ```
 
 ### Postman Collection
@@ -500,10 +622,10 @@ To start contributing to the development:
 
 ```bash
 # Deploy Docker project composition
+cd server
 docker compose up -d
 
 # Deploy Nestjs Server
-cd server
 npm run start:dev
 ```
 
@@ -533,6 +655,36 @@ Unit tests use mocked repositories and dependencies to isolate the logic of each
 
 This allows the project to verify that the application's business rules behave correctly in both successful and error scenarios.
 
+The automated test suite includes coverage for modules such as users, user statistics, events, posts, transactions and notifications.
+
+Tests include successful operations and error scenarios such as:
+
+- Missing resources.
+- Invalid ownership.
+- Invalid transaction data.
+- Business-rule violations.
+- Role and authentication restrictions.
+
+In addition to automated tests, the team validates the main frontend–backend flows using the real API and the Postman collection.
+
+These integration checks include:
+
+```text
+Register → Login → Feed
+
+User → Garment → Purchase / Trade → Activity
+
+Store → Garment → Transaction management
+
+Store → Event creation → Event management
+
+User → Event discovery → Join / Leave
+
+User / Store → Profile
+```
+
+For the final submission, the terminal output from the last successful `npm test` execution should be preserved as evidence together with the final number of passing test suites and tests.
+
 </br>
 
 ## Challenges & Decisions
@@ -545,8 +697,23 @@ During the frontend implementation and integration process, different technical 
 | Repeated event information across screens | Reusable event cards and shared event types |
 | Connecting event actions to persistent data | Integration of event management and participation with the backend |
 | Integrating multiple feature flows | REST API integration aligned with backend business rules |
+| Separating User and Store accounts | Roles are selected at registration; Store accounts keep the `STORE` role and are linked to a `StoreEntity` |
+| Centralizing authenticated frontend requests | Reusable `authFetch` helper adds the JWT Bearer token and normalizes API errors |
+| Managing uploaded images | Backend-generated signed URLs connect the frontend upload flow with Supabase Storage |
+| Keeping transaction states understandable across both roles | Shared transaction statuses and role-aware Activity and detail views |
 
-<!-- D3: Add additional challenges, actual solutions and unresolved limitations. -->
+</br>
+
+## Known Limitations
+
+The current version of ReTag focuses on the main User and Store flows required for the academic scope of the project.
+
+- Payments are not processed directly inside ReTag.
+- After a transaction is accepted, payment and delivery coordination is completed between the buyer and seller through the available contact options.
+- Integrated shipping tracking is not currently implemented.
+- User and Store roles are fixed after registration and cannot be switched from the same account.
+- The current interface is primarily optimized for mobile-sized layouts.
+- Some production-scale concerns, such as advanced moderation, payment processing and logistics integrations, remain outside the scope of this version.
 
 </br>
 
@@ -561,22 +728,16 @@ BACKEND_URL_HERE
 The production API base URL is:
 
 ```text
-BACKEND_URL_HERE/retag-server/api
+https://retag-app-server.vercel.app/api
 ```
-
-> Replace `BACKEND_URL_HERE` with the final deployed backend URL before submission.
 
 ### Frontend Deployment
 
 The ReTag frontend demonstration URL:
 
 ```text
-FRONTEND_URL_HERE
+https://retag-app-client.vercel.app/
 ```
-
-The deployed frontend must be configured to use the production API base URL.
-
-> Replace `FRONTEND_URL_HERE` with the final deployed frontend URL before submission.
 
 </br>
 
@@ -598,7 +759,45 @@ Email: STORE_DEMO_EMAIL
 Password: STORE_DEMO_PASSWORD
 ```
 
-> Replace these values with the final demonstration accounts before submission. Do not use personal accounts or sensitive credentials.
+</br>
+
+```markdown
+## AI Usage
+
+AI tools were used as support during the development of ReTag. All suggestions were reviewed and verified by the team before being included in the project.
+
+### AI Usage Record
+
+- **Team member:** Natalia Ordóñez Valencia
+- **Tool:** ChatGPT
+- **Task:** Frontend and backend integration support.
+- **Purpose:** Debugging, code review and documentation support.
+- **Query or prompt:** Questions about Next.js, NestJS, authentication, roles and API integration.
+- **Result used:** Code suggestions and explanations.
+- **Changes made by the team:** Suggestions were adapted to the ReTag architecture.
+- **Verification method:** Local testing, API testing and interface validation.
+
+### AI Usage Record
+
+- **Team member:** Jorge
+- **Tool:** Claude
+- **Task:** Backend logic and code review.
+- **Purpose:** Support with service logic, validations and error handling.
+- **Query or prompt:** Questions about NestJS services, DTOs and business rules.
+- **Result used:** Code explanations and possible improvements.
+- **Changes made by the team:** Suggestions were reviewed and adjusted before implementation.
+- **Verification method:** Unit tests and manual API testing.
+
+### AI Usage Record
+
+- **Team member:** Alejandro
+- **Tool:** Codex
+- **Task:** Code implementation and refactoring support.
+- **Purpose:** Help with repetitive code, debugging and project structure.
+- **Query or prompt:** Requests related to frontend components, backend endpoints and code organization.
+- **Result used:** Code suggestions and refactoring ideas.
+- **Changes made by the team:** Generated code was reviewed and modified to match project requirements.
+- **Verification method:** Local execution, code review and functional testing.
 
 </br>
 
