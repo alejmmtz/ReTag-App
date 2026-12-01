@@ -761,7 +761,6 @@ Password: STORE_DEMO_PASSWORD
 
 </br>
 
-```markdown
 ## AI Usage
 
 AI tools were used as support during the development of ReTag. All suggestions were reviewed and verified by the team before being included in the project.
@@ -798,6 +797,7 @@ AI tools were used as support during the development of ReTag. All suggestions w
 - **Result used:** Code suggestions and refactoring ideas.
 - **Changes made by the team:** Generated code was reviewed and modified to match project requirements.
 - **Verification method:** Local execution, code review and functional testing.
+
 
 </br>
 
