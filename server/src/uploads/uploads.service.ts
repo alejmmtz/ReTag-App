@@ -20,15 +20,13 @@ import { CreateUploadUrlDto } from './dto/create-upload-url.dto';
 export class UploadsService {
   constructor(@Inject(APP_CONFIG) private readonly config: ConfigService) {
     this.client = new S3Client({
-      endpoint: this.config.getOrThrow<string>('SUPABASE_S3_ENDPOINT'),
-      region: this.config.getOrThrow<string>('SUPABASE_S3_REGION'),
+      endpoint: this.config.getOrThrow<string>('AWS_ENDPOINT_URL_S3'),
+      region: this.config.getOrThrow<string>('AWS_REGION'),
       forcePathStyle: true,
       credentials: {
-        accessKeyId: this.config.getOrThrow<string>(
-          'SUPABASE_S3_ACCESS_KEY_ID',
-        ),
+        accessKeyId: this.config.getOrThrow<string>('AWS_ACCESS_KEY_ID'),
         secretAccessKey: this.config.getOrThrow<string>(
-          'SUPABASE_S3_SECRET_ACCESS_KEY',
+          'AWS_SECRET_ACCESS_KEY',
         ),
       },
     });
@@ -67,7 +65,7 @@ export class UploadsService {
       { expiresIn: UPLOAD_URL_TTL_SECONDS },
     );
     const publicUrl = this.config
-      .getOrThrow<string>('SUPABASE_PUBLIC_URL')
+      .getOrThrow<string>('AWS_ENDPOINT_URL_S3')
       .replace(/\/$/, '');
     const encodedKey = key.split('/').map(encodeURIComponent).join('/');
 
